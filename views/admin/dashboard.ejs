@@ -1,0 +1,160 @@
+
+<% layout("layouts/boilerplate") %>
+
+<section class="admin-dashboard">
+
+    <div class="dashboard-header">
+        <div>
+            <h2>Gallery Management</h2>
+            <p>Manage all your school gallery images.</p>
+        </div>
+
+        <div>
+            <a href="/admin/gallery/new" class="add-btn">
+                + Add New Image
+            </a>
+            <a href="/admin/notices" class="add-btn">
+    Manage Notices
+</a>
+
+            <form action="/admin/logout" method="POST"
+                  style="display:inline">
+                <button class="logout-btn" type="submit">
+                    Logout
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <h3>Total Images: <%= images.length %></h3>
+
+    <div class="admin-gallery">
+
+        <% images.forEach(image => { %>
+
+            <div class="admin-gallery-card">
+
+                <img src="<%= image.image %>"
+                     alt="<%= image.title %>">
+
+                <div class="admin-gallery-content">
+
+                    <h3><%= image.title %></h3>
+
+                    <p><%= image.description %></p>
+
+                    <span><%= image.category %></span>
+
+                    <div class="admin-actions">
+
+                        <a href="/admin/gallery/<%= image._id %>/edit">
+                            Edit
+                        </a>
+
+                        <form action="/admin/gallery/<%= image._id %>/delete"
+                              method="POST"
+                              onsubmit="return confirm('Are you sure you want to delete this image?')">
+
+                            <button type="submit">
+                                Delete
+                            </button>
+
+                        </form>
+
+                    </div>
+                </div>
+
+            </div>
+
+        <% }) %>
+
+        <% if (images.length === 0) { %>
+            <p>No gallery images available.</p>
+        <% } %>
+
+    </div>
+
+</section>
+
+<style>
+.admin-dashboard {
+    padding: 40px 6%;
+}
+
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
+}
+
+.add-btn, .logout-btn {
+    display: inline-block;
+    padding: 11px 18px;
+    background: #192957;
+    color: white;
+    text-decoration: none;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.logout-btn {
+    background: #dc3545;
+}
+
+.admin-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 25px;
+    margin-top: 25px;
+}
+
+.admin-gallery-card {
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 3px 15px rgba(0,0,0,.08);
+}
+
+.admin-gallery-card img {
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+}
+
+.admin-gallery-content {
+    padding: 18px;
+}
+
+.admin-gallery-content h3 {
+    color: #192957;
+}
+
+.admin-gallery-content p {
+    color: #666;
+}
+
+.admin-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.admin-actions a,
+.admin-actions button {
+    padding: 8px 16px;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    background: #2563eb;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.admin-actions button {
+    background: #dc3545;
+}
+</style>

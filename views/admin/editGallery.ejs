@@ -1,0 +1,35 @@
+
+<% layout("layouts/boilerplate") %>
+
+<section class="admin-form">
+    <h2>Edit Gallery Image</h2>
+
+    <form action="/admin/gallery/<%= image._id %>/edit"
+          method="POST"
+          enctype="multipart/form-data">
+
+        <label>Image Title</label>
+        <input type="text" name="title"
+               value="<%= image.title %>" required>
+
+        <label>Description</label>
+        <textarea name="description" required><%= image.description %></textarea>
+
+        <label>Category</label>
+        <select name="category" required>
+            <option value="events" <%= image.category === "events" ? "selected" : "" %>>Events</option>
+            <option value="sports" <%= image.category === "sports" ? "selected" : "" %>>Sports</option>
+            <option value="classroom" <%= image.category === "classroom" ? "selected" : "" %>>Classroom</option>
+            <option value="activities" <%= image.category === "activities" ? "selected" : "" %>>Activities</option>
+        </select>
+
+        <label>Current Image</label>
+        <img src="<%= image.image %>" width="180" alt="Current gallery image">
+
+        <label>Change Image (Optional)</label>
+        <input type="file" name="image"
+               accept="image/jpeg,image/png,image/webp">
+
+        <button type="submit">Update Image</button>
+    </form>
+</section>

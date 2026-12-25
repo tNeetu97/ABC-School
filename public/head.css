@@ -1,0 +1,31 @@
+.head{
+    text-align: center;
+    padding: 25px 5px;
+    margin:10px auto;
+}
+.head h2{
+    font-size: 36px;
+    font-weight: 700;
+    color: #172554;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    position: relative;
+    display: inline;
+    margin-bottom: 15px;
+}
+.head h2::after{
+    content: "";
+    position:absolute;
+    width:70%;
+    height:4px;
+    background:linear-gradient(to right, #172554,#e63946);
+    bottom: -10px;
+    left: 15%;
+    border-radius:10px;
+}
+.head p{
+    color:#666;
+    font-size: 16px;
+    margin-top: 20px;
+    letter-spacing: 0.5px;
+}

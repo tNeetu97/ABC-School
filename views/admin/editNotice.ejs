@@ -1,0 +1,142 @@
+ ```ejs
+<% layout("layouts/boilerplate") %>
+
+<section class="notice-form-section">
+    <div class="notice-form-container">
+
+        <!-- Page Header -->
+        <div class="notice-form-header">
+            <div>
+                <span class="admin-subtitle">ADMIN PANEL</span>
+                <h2>Edit Notice</h2>
+                <p>Update the details of your school announcement.</p>
+            </div>
+
+            <a href="/admin/notices" class="back-dashboard-btn">
+                <i class="fa-solid fa-arrow-left"></i>
+                Back to Notices
+            </a>
+        </div>
+
+        <!-- Form Card -->
+        <div class="notice-form-card">
+
+            <div class="notice-form-title">
+                <div class="form-icon">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                </div>
+
+                <div>
+                    <h3>Notice Information</h3>
+                    <p>Make changes to the notice details below.</p>
+                </div>
+            </div>
+
+            <form action="/admin/notices/<%= notice._id %>/edit"
+                  method="POST">
+
+                <!-- Notice Title -->
+                <div class="notice-input-group">
+                    <label for="title">Notice Title <span>*</span></label>
+
+                    <input
+                        type="text"
+                        id="title"
+                        name="title"
+                        value="<%= notice.title %>"
+                        placeholder="Enter notice title"
+                        maxlength="150"
+                        required>
+                </div>
+
+                <!-- Date and Category -->
+                <div class="notice-form-row">
+
+                    <div class="notice-input-group">
+                        <label for="date">Notice Date <span>*</span></label>
+
+                        <input
+                            type="date"
+                            id="date"
+                            name="date"
+                            value="<%= new Date(notice.date).toISOString().slice(0,10) %>"
+                            required>
+                    </div>
+
+                    <div class="notice-input-group">
+                        <label for="category">Notice Category <span>*</span></label>
+
+                        <select id="category" name="category" required>
+                            <option value="Important"
+                                <%= notice.category === "Important" ? "selected" : "" %>>
+                                Important
+                            </option>
+
+                            <option value="Event"
+                                <%= notice.category === "Event" ? "selected" : "" %>>
+                                Event
+                            </option>
+
+                            <option value="General"
+                                <%= notice.category === "General" ? "selected" : "" %>>
+                                General
+                            </option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <!-- Short Description -->
+                <div class="notice-input-group">
+                    <label for="description">
+                        Short Description <span>*</span>
+                    </label>
+
+                    <textarea
+                        id="description"
+                        name="description"
+                        rows="3"
+                        maxlength="300"
+                        placeholder="Write a short summary of the notice..."
+                        required><%= notice.description %></textarea>
+
+                    <small>Keep the description short and informative.</small>
+                </div>
+
+                <!-- Full Message -->
+                <div class="notice-input-group">
+                    <label for="fullMessage">
+                        Full Notice Message <span>*</span>
+                    </label>
+
+                    <textarea
+                        id="fullMessage"
+                        name="fullMessage"
+                        rows="8"
+                        placeholder="Write the complete notice message here..."
+                        required><%= notice.fullMessage %></textarea>
+
+                    <small>
+                        This message will appear when visitors click Read More.
+                    </small>
+                </div>
+
+                <!-- Buttons -->
+                <div class="notice-form-actions">
+
+                    <a href="/admin/notices" class="cancel-notice-btn">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="publish-notice-btn">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        Update Notice
+                    </button>
+
+                </div>
+
+            </form>
+        </div>
+    </div>
+</section>
+```

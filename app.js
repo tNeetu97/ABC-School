@@ -1,0 +1,166 @@
+let express=require('express');
+let app=express();
+const PORT = process.env.PORT || 3000;
+const session = require("express-session");
+const MongoStore = require("connect-mongo").default;
+const adminRoutes = require("./routes/admin");
+const Gallery = require("./models/Gallery");
+const Notice = require("./models/Notice");
+require("dotenv").config();
+const MONGO_URL = process.env.MONGO_URL;
+
+// Middleware
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
+app.set("trust proxy", 1);
+app.use(session({
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    store: MongoStore.create({
+        mongoUrl: MONGO_URL
+    }),
+    cookie: {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        maxAge: 1000 * 60 * 60 * 2
+    }
+}));
+
+app.use("/admin", adminRoutes);
+
+let mongoose=require("mongoose");
+ 
+ 
+main().then(()=>{
+    console.log("Connected to DB");
+}).catch((err)=>{
+    console.log("err in db connection");
+})
+async function main(){
+    await mongoose.connect(MONGO_URL);
+}
+//ejsMate-s
+const ejsMate=require('ejs-mate');
+app.engine('ejs',ejsMate);
+//ejsMate-e
+//ejs-s
+const path=require('path');
+const nodemailer = require("nodemailer");
+app.set("view engine",'ejs');
+app.set('views',path.join(__dirname,'/views'))
+//ejs-e
+//static-s
+app.use(express.static('public'));
+app.use(express.static(path.join(__dirname,'/public')));
+//static-e
+// Nodemailer configuration
+const transporter = nodemailer.createTransport({
+    service: "gmail",
+    auth: {
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS
+    }
+});
+//page-s
+app.get('/', async (req, res) => {
+    try {
+        const notices = await Notice.find({
+            isPublished: true
+        }).sort({ date: -1 });
+
+        res.render('home.ejs', { notices });
+
+    } catch (error) {
+        console.log(error);
+        res.status(500).send("Unable to load homepage");
+    }
+});
+app.get('/about',(req,res)=>{
+    res.render("about.ejs");
+})
+app.get('/courses',(req,res)=>{
+    res.render("courses.ejs");
+})
+app.get('/admission',(req,res)=>{
+    res.send("admission page");
+})
+app.get('/gallery', async (req, res) => {
+    try {
+        const images = await Gallery.find().sort({
+            createdAt: -1
+        });
+
+        res.render("gallery.ejs", { images });
+
+    } catch (error) {
+        console.log(error);
+        res.status(500).send("Unable to load gallery");
+    }
+});
+app.get('/contact', (req, res) => {
+    res.render("contact.ejs", {
+        success: null,
+        error: null
+    });
+});
+
+app.get('/notice', async (req, res) => {
+    try {
+        const notices = await Notice.find({
+            isPublished: true
+        }).sort({ date: -1 });
+
+        res.render('notice.ejs', { notices });
+
+    } catch (error) {
+        console.log(error);
+        res.status(500).send("Unable to load notices");
+    }
+});
+
+//page-e
+// Contact form submission
+app.post('/contact', async (req, res) => {
+    try {
+        const { name, email, phone, subject, message } = req.body;
+
+        if (!name || !email || !phone || !subject || !message) {
+            return res.status(400).send("Please fill all fields.");
+        }
+
+        const mailOptions = {
+            from: process.env.EMAIL_USER,
+            to: process.env.EMAIL_USER,
+            replyTo: email,
+            subject: `New Contact Message: ${subject}`,
+            text: `
+New Contact Form Submission
+
+Name: ${name}
+Email: ${email}
+Phone: ${phone}
+Subject: ${subject}
+
+Message:
+${message}
+            `
+        };
+
+        await transporter.sendMail(mailOptions);
+
+        res.render("contact.ejs", {
+            success: "Your message has been sent successfully!"
+        });
+
+    } catch (error) {
+        console.log("Email Error:", error);
+        res.status(500).render("contact.ejs", {
+            error: "Unable to send your message. Please try again."
+        });
+    }
+});
+
+app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+});

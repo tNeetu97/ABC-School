@@ -1,0 +1,133 @@
+<% layout("layouts/boilerplate") %>
+<body>
+<section class="gallery-section">
+
+    <div class="gallery-heading">
+        <span>OUR MEMORIES</span>
+        <h2>School Photo Gallery</h2>
+        <p>Explore the beautiful moments and memories of our school.</p>
+    </div>
+
+    <!-- Gallery Categories -->
+    <div class="gallery-filters">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="events">Events</button>
+    <button class="filter-btn" data-filter="sports">Sports</button>
+    <button class="filter-btn" data-filter="classroom">Classroom</button>
+    <button class="filter-btn" data-filter="activities">Activities</button>
+</div>
+
+    <!-- Gallery Images -->
+    <div class="gallery-container">
+           <% images.forEach(image => { %>
+
+        <div class="gallery-item"
+             data-category="<%= image.category %>">
+
+            <img src="<%= image.image %>"
+                 alt="<%= image.title %>">
+
+            <div class="gallery-overlay">
+                <h3><%= image.title %></h3>
+                <p><%= image.description %></p>
+            </div>
+
+        </div>
+
+    <% }) %>
+    <% if (images.length === 0) { %>
+        <p>No images available in gallery.</p>
+    <% } %>
+        <!-- <div class="gallery-item" data-category="events">
+            <img src="/image/annual.PNG" alt="Annual Day">
+            <div class="gallery-overlay">
+                <h3>Annual Day</h3>
+                <p>Celebrating talent and creativity</p>
+            </div>
+        </div>
+
+        <div class="gallery-item" data-category="sports">
+            <img src="/image//sports.PNG" alt="Sports Day">
+            <div class="gallery-overlay">
+                <h3>Sports Day</h3>
+                <p>Building teamwork and confidence</p>
+            </div>
+        </div>
+
+        <div class="gallery-item" data-category="classroom">
+            <img src="/image/classroom.PNG" alt="Classroom">
+            <div class="gallery-overlay">
+                <h3>Classroom Activities</h3>
+                <p>Learning something new every day</p>
+            </div>
+        </div>
+
+        <div class="gallery-item" data-category="activities">
+            <img src="/image/science.PNG" alt="Science Exhibition">
+            <div class="gallery-overlay">
+                <h3>Science Exhibition</h3>
+                <p>Exploring innovation and ideas</p>
+            </div>
+        </div>
+
+        <div class="gallery-item" data-category="events">
+            <img src="/image/independence.PNG" alt="Independence Day">
+            <div class="gallery-overlay">
+                <h3>Independence Day</h3>
+                <p>Celebrating our freedom</p>
+            </div>
+        </div>
+
+        <div class="gallery-item" data-category="activities">
+            <img src="/image/art.PNG" alt="Art Competition">
+            <div class="gallery-overlay">
+                <h3>Art & Craft</h3>
+                <p>Creativity has no limits</p>
+            </div>
+        </div>
+
+        <div class="gallery-item" data-category="classroom">
+            <img src="/image/library.PNG" alt="School Library">
+            <div class="gallery-overlay">
+                <h3>School Library</h3>
+                <p>Where knowledge begins</p>
+            </div>
+        </div>
+
+        <div class="gallery-item" data-category="sports">
+            <img src="/image/football.PNG" alt="Football Match">
+            <div class="gallery-overlay">
+                <h3>Football Match</h3>
+                <p>Play, learn and grow</p>
+            </div>
+        </div> -->
+
+    </div>
+
+</section>
+
+<script>
+    const filterButtons = document.querySelectorAll(".filter-btn");
+    const galleryItems = document.querySelectorAll(".gallery-item");
+
+    filterButtons.forEach(button => {
+        button.addEventListener("click", () => {
+
+            filterButtons.forEach(btn => btn.classList.remove("active"));
+            button.classList.add("active");
+
+            const filterValue = button.getAttribute("data-filter");
+
+            galleryItems.forEach(item => {
+                if (filterValue === "all" ||
+                    item.getAttribute("data-category") === filterValue) {
+                    item.style.display = "block";
+                } else {
+                    item.style.display = "none";
+                }
+            });
+
+        });
+    });
+</script>
+</body>

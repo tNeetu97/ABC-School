@@ -1,0 +1,100 @@
+
+<% layout("layouts/boilerplate") %>
+
+<section class="notice-section">
+
+    <div class="notice-container">
+
+        <!-- Heading -->
+        <div class="notice-heading">
+            <span class="notice-subtitle">STAY UPDATED</span>
+            <h2>Latest Notices & Announcements</h2>
+            <p>Stay informed about the latest school updates and important announcements.</p>
+        </div>
+
+        <div class="notice-list">
+
+            <% if (notices.length === 0) { %>
+
+                <div class="notice-card">
+                    <div class="notice-content">
+                        <h3>No Notices Available</h3>
+                        <p>Stay connected for the latest school announcements.</p>
+                    </div>
+                </div>
+
+            <% } %>
+
+            <% notices.forEach(notice => { %>
+
+                <!-- Dynamic Notice -->
+                <div class="notice-card">
+
+                    <div class="notice-date">
+
+                        <h3>
+                            <%= new Date(notice.date).getDate() %>
+                        </h3>
+
+                        <span>
+                            <%= new Date(notice.date).toLocaleDateString(
+                                "en-US",
+                                {
+                                    month: "short",
+                                    year: "numeric"
+                                }
+                            ).toUpperCase() %>
+                        </span>
+
+                    </div>
+
+                    <div class="notice-content">
+
+                        <span class="notice-tag <%= notice.category.toLowerCase() %>">
+                            <%= notice.category %>
+                        </span>
+
+                        <h3><%= notice.title %></h3>
+
+                        <p><%= notice.description %></p>
+
+                        <div class="full-message"><%= notice.fullMessage %></div>
+
+                        <a href="#"
+                           class="notice-link"
+                           onclick="toggleNotice(this); return false;">
+                            Read More →
+                        </a>
+
+                    </div>
+
+                </div>
+
+            <% }) %>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- Read More / Hide JavaScript -->
+
+<script>
+    function toggleNotice(link) {
+
+        let content = link.closest(".notice-content");
+
+        let message = content.querySelector(".full-message");
+
+        message.classList.toggle("show");
+
+        if (message.classList.contains("show")) {
+            link.innerHTML = "Hide ↑";
+        } else {
+            link.innerHTML = "Read More →";
+        }
+
+    }
+</script>
