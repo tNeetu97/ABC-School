@@ -32,23 +32,27 @@ app.use(session({
 
 app.use("/admin", adminRoutes);
 
-const mongoose = require("mongoose");
+const mongoose = require("mongoose"); 
 
 async function startServer() {
     try {
-        await mongoose.connect(process.env.MONGO_URL);
+        await mongoose.connect(process.env.MONGO_URL, {
+            serverSelectionTimeoutMS: 10000
+        });
 
         console.log("MongoDB Atlas Connected");
 
         app.listen(PORT, "0.0.0.0", () => {
-            console.log("Server started");
+            console.log(`Server started on port ${PORT}`);
         });
 
     } catch (err) {
-        console.error("Database connection failed:", err);
+        console.error("Server startup failed:", err);
         process.exit(1);
     }
 }
+
+startServer();
 
 startServer();
 //ejsMate-s
