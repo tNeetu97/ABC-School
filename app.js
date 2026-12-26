@@ -29,16 +29,18 @@ app.use(session({
 
 app.use("/admin", adminRoutes);
 
-let mongoose=require("mongoose");
- 
- 
-main().then(()=>{
-    console.log("Connected to DB");
-}).catch((err)=>{
-    console.log("err in db connection");
+const mongoose = require("mongoose");
+
+main()
+.then(() => {
+    console.log("Connected to MongoDB Atlas");
 })
-async function main(){
-    await mongoose.connect(MONGO_URL);
+.catch((err) => {
+    console.log("Error in DB connection:", err);
+});
+
+async function main() {
+    await mongoose.connect(process.env.MONGO_URL);
 }
 //ejsMate-s
 const ejsMate=require('ejs-mate');
