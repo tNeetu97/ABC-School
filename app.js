@@ -51,6 +51,18 @@ async function startServer() {
         process.exit(1);
     }
 }
+app.get("/health", (req, res) => res.send("ok " + Math.round(process.uptime()) + "s"));
+
+process.on("SIGTERM", () => {
+    console.log("SIGTERM mila, Render app band kar raha hai");
+    process.exit(0);
+});
+process.on("exit", (code) => console.log("App exit, code:", code));
+
+setInterval(() => {
+    const mb = Math.round(process.memoryUsage().rss / 1024 / 1024);
+    console.log(`alive ${Math.round(process.uptime())}s, RAM ${mb}MB, mongo ${mongoose.connection.readyState}`);
+}, 60000);
 
 startServer();
 
