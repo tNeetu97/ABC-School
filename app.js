@@ -1,58 +1,63 @@
-let express=require('express');
-let app=express();
-const PORT = process.env.PORT;
+require("dotenv").config();   // sabse pehle
+
+const express = require("express");
+const path = require("path");
+const mongoose = require("mongoose");
 const session = require("express-session");
 const MongoStore = require("connect-mongo").default;
+const ejsMate = require("ejs-mate");
+const { Resend } = require("resend");
+
 const adminRoutes = require("./routes/admin");
 const Gallery = require("./models/Gallery");
 const Notice = require("./models/Notice");
-require("dotenv").config();
-const MONGO_URL = process.env.MONGO_URL;
-const { Resend } = require("resend");
 
+const app = express();
+const PORT = process.env.PORT || 3000;
+const MONGO_URL = process.env.MONGO_URL;
 const resend = new Resend(process.env.RESEND_API_KEY);
 
-// Middleware
+app.engine("ejs", ejsMate);
+app.set("view engine", "ejs");
+app.set("views", path.join(__dirname, "views"));
+app.set("trust proxy", 1);
+
+app.use(express.static(path.join(__dirname, "public")));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
-app.set("trust proxy", 1);
 app.use(session({
     secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
-    store: MongoStore.create({
-        mongoUrl: MONGO_URL
-    }),
+    store: MongoStore.create({ mongoUrl: MONGO_URL }),
     cookie: {
         httpOnly: true,
-        secure: false,
+        secure: "auto",
         maxAge: 1000 * 60 * 60 * 2
     }
 }));
-
 app.use("/admin", adminRoutes);
 
-const mongoose = require("mongoose"); 
+mongoose.connection.on("error", (err) => console.error("Mongo error:", err));
+mongoose.connection.on("disconnected", () => console.log("Mongo disconnected"));
 
 async function startServer() {
     try {
-        await mongoose.connect(process.env.MONGO_URL, {
-            serverSelectionTimeoutMS: 10000
-        });
-
+        await mongoose.connect(MONGO_URL, { serverSelectionTimeoutMS: 10000 });
         console.log("MongoDB Atlas Connected");
 
-        app.listen(PORT, "0.0.0.0", () => {
+        const server = app.listen(PORT, "0.0.0.0", () => {
             console.log(`Server started on port ${PORT}`);
         });
-
+        server.keepAliveTimeout = 120000;
+        server.headersTimeout = 121000;
     } catch (err) {
         console.error("Server startup failed:", err);
         process.exit(1);
     }
 }
 
-startServer();
+startServer();    
 
 //ejsMate-s
 const ejsMate=require('ejs-mate');
