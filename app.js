@@ -1,6 +1,6 @@
 let express=require('express');
 let app=express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT;
 const session = require("express-session");
 const MongoStore = require("connect-mongo").default;
 const adminRoutes = require("./routes/admin");
