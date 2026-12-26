@@ -54,7 +54,6 @@ async function startServer() {
 
 startServer();
 
-startServer();
 //ejsMate-s
 const ejsMate=require('ejs-mate');
 app.engine('ejs',ejsMate);
