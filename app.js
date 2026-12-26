@@ -1,3 +1,4 @@
+require("dotenv").config();
 let express=require('express');
 let app=express();
 const PORT = process.env.PORT;
@@ -6,11 +7,16 @@ const MongoStore = require("connect-mongo").default;
 const adminRoutes = require("./routes/admin");
 const Gallery = require("./models/Gallery");
 const Notice = require("./models/Notice");
-require("dotenv").config();
+ 
 const MONGO_URL = process.env.MONGO_URL;
 const { Resend } = require("resend");
 
 const resend = new Resend(process.env.RESEND_API_KEY);
+app.use((req, res, next) => {
+    console.log("REQ", req.method, req.url);
+    res.on("finish", () => console.log("RES", req.url, res.statusCode));
+    next();
+});
 
 // Middleware
 app.use(express.urlencoded({ extended: true }));
@@ -42,10 +48,11 @@ async function startServer() {
 
         console.log("MongoDB Atlas Connected");
 
-        app.listen(PORT, "0.0.0.0", () => {
-            console.log(`Server started on port ${PORT}`);
-        });
-
+        const server = app.listen(PORT || 3000, "0.0.0.0", () => {
+    console.log(`Server started on port ${PORT}`);
+});
+server.keepAliveTimeout = 120000;
+server.headersTimeout = 121000;
     } catch (err) {
         console.error("Server startup failed:", err);
         process.exit(1);
