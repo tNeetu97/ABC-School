@@ -8,6 +8,9 @@ const Gallery = require("./models/Gallery");
 const Notice = require("./models/Notice");
 require("dotenv").config();
 const MONGO_URL = process.env.MONGO_URL;
+const { Resend } = require("resend");
+
+const resend = new Resend(process.env.RESEND_API_KEY);
 
 // Middleware
 app.use(express.urlencoded({ extended: true }));
@@ -54,7 +57,7 @@ app.engine('ejs',ejsMate);
 //ejsMate-e
 //ejs-s
 const path=require('path');
-const nodemailer = require("nodemailer");
+// const nodemailer = require("nodemailer");
 app.set("view engine",'ejs');
 app.set('views',path.join(__dirname,'/views'))
 //ejs-e
@@ -63,13 +66,14 @@ app.use(express.static('public'));
 app.use(express.static(path.join(__dirname,'/public')));
 //static-e
 // Nodemailer configuration
-const transporter = nodemailer.createTransport({
-    service: "gmail",
-    auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS
-    }
-});
+//paid on render
+// const transporter = nodemailer.createTransport({ 
+//     service: "gmail",
+//     auth: {
+//         user: process.env.EMAIL_USER,
+//         pass: process.env.EMAIL_PASS
+//     }
+// });
 //page-s
 app.get('/', async (req, res) => {
     try {
@@ -129,17 +133,20 @@ app.get('/notice', async (req, res) => {
 
 //page-e
 // Contact form submission
+
 app.post('/contact', async (req, res) => {
     try {
         const { name, email, phone, subject, message } = req.body;
 
         if (!name || !email || !phone || !subject || !message) {
-            return res.status(400).send("Please fill all fields.");
+            return res.status(400).render("contact.ejs", {
+                error: "Please fill all fields."
+            });
         }
 
-        const mailOptions = {
-            from: process.env.EMAIL_USER,
-            to: process.env.EMAIL_USER,
+        const { data, error } = await resend.emails.send({
+            from: "ABC School <onboarding@resend.dev>",
+            to: ["neetunee987@gmail.com"],
             replyTo: email,
             subject: `New Contact Message: ${subject}`,
             text: `
@@ -153,9 +160,14 @@ Subject: ${subject}
 Message:
 ${message}
             `
-        };
+        });
 
-        await transporter.sendMail(mailOptions);
+        if (error) {
+            console.error("Resend Error:", error);
+            throw new Error(error.message);
+        }
+
+        console.log("Email sent:", data.id);
 
         res.render("contact.ejs", {
             success: "Your message has been sent successfully!"
@@ -163,11 +175,13 @@ ${message}
 
     } catch (error) {
         console.log("Email Error:", error);
+
         res.status(500).render("contact.ejs", {
             error: "Unable to send your message. Please try again."
         });
     }
 });
+
 
 // app.listen(PORT, () => {
 //     console.log(`Server running on port ${PORT}`);
