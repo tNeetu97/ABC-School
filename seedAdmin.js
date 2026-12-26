@@ -8,7 +8,7 @@ const Admin = require("./models/Admin");
 async function createAdmin() {
     try {
         await mongoose.connect(
-            "mongodb://127.0.0.1:27017/school"
+            MONGO_URL
         );
 
         const existingAdmin = await Admin.findOne({
