@@ -31,17 +31,23 @@ app.use("/admin", adminRoutes);
 
 const mongoose = require("mongoose");
 
-main()
-.then(() => {
-    console.log("Connected to MongoDB Atlas");
-})
-.catch((err) => {
-    console.log("Error in DB connection:", err);
-});
+async function startServer() {
+    try {
+        await mongoose.connect(process.env.MONGO_URL);
 
-async function main() {
-    await mongoose.connect(process.env.MONGO_URL);
+        console.log("MongoDB Atlas Connected");
+
+        app.listen(process.env.PORT || 3000, "0.0.0.0", () => {
+            console.log("Server started");
+        });
+
+    } catch (err) {
+        console.error("Database connection failed:", err);
+        process.exit(1);
+    }
 }
+
+startServer();
 //ejsMate-s
 const ejsMate=require('ejs-mate');
 app.engine('ejs',ejsMate);
@@ -163,6 +169,6 @@ ${message}
     }
 });
 
-app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
-});
+// app.listen(PORT, () => {
+//     console.log(`Server running on port ${PORT}`);
+// });
